@@ -76,6 +76,8 @@ export function useWXATASocket(url: string): WXATASocketState {
     };
 
     ws.onclose = () => {
+      // A socket replaced by a newer connect() must not trigger a second reconnect
+      if (socketRef.current !== ws) return;
       connectedRef.current = false;
       setSocket(null);
       socketRef.current = null;

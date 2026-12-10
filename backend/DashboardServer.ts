@@ -731,6 +731,8 @@ class DashboardServer {
   public broadcast(data: any) {
     const payload = JSON.stringify(data);
     this.clients.forEach((client) => {
+      // Sockets join `clients` before the password check; never push QR codes, logs or status to them.
+      if (DASHBOARD_PASSWORD && !(client as any).authenticated) return;
       if (client.readyState === WebSocket.OPEN) {
         client.send(payload);
       }

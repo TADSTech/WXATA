@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Download, Smartphone } from 'lucide-react';
 import { toPng } from 'html-to-image';
 
 interface TwitterGrabberProps {
@@ -134,28 +134,28 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
           value={url}
           onChange={e => setUrl(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleFetch()}
-          className="flex-1 bg-bg-panel border border-border-strong p-2.5 text-text-main outline-none text-xs rounded hover:border-accent-primary/50 focus:border-accent-primary"
+          className="flex-1 bg-bg-panel border border-border-strong p-2.5 text-text-main outline-none text-xs rounded-lg hover:border-accent-primary/50 focus:border-accent-primary"
         />
         <button 
           onClick={handleFetch} 
           disabled={fetching || !url}
-          className="border border-border-strong bg-accent-subtle hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-accent-light px-4 py-2.5 text-xs font-bold rounded transition-colors"
+          className="border border-border-strong bg-bg-panel-hover hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-text-main px-4 py-2.5 text-xs font-medium rounded-lg transition-colors"
         >
-          {fetching ? '⟳ Fetching...' : '📥 Grab'}
+          {fetching ? 'Fetching...' : 'Grab'}
         </button>
       </div>
       
       {error && (
-        <div className="border border-danger-subtle bg-danger-subtle/30 text-danger-text p-2 rounded text-[10px]">
-          ⚠ {error}
+        <div className="border border-danger-subtle bg-danger-subtle/30 text-danger-text p-2 rounded-lg text-xs">
+          {error}
         </div>
       )}
 
       {tweetData && (
-        <div className="border border-border-strong/50 rounded-lg overflow-hidden bg-bg-panel/50">
+        <div className="border border-border-subtle rounded-lg overflow-hidden bg-bg-panel/50">
           {/* Preview Section */}
-          <div className="border-b border-border-strong/30 p-4 space-y-3 flex flex-col items-center">
-            <div className="w-full text-xs uppercase tracking-widest text-text-muted font-bold text-left mb-2">Preview</div>
+          <div className="border-b border-border-subtle p-4 space-y-3 flex flex-col items-center">
+            <div className="w-full text-xs text-text-muted font-medium text-left mb-2">Preview</div>
             
             {/* The generated square card */}
             <div 
@@ -176,24 +176,24 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
                 <>
                   {/* Phone Number / Branding Text - moved to top corner, shrunk, no background, custom font */}
                   <div 
-                    className="absolute top-4 left-6 text-white text-[10px] tracking-wider opacity-95 flex flex-col text-left pointer-events-none"
+                    className="absolute top-4 left-6 text-white text-xs opacity-95 flex flex-col text-left pointer-events-none"
                     style={{ fontFamily: '"Space Grotesk", "Inter", "Noto Color Emoji", sans-serif' }}
                   >
-                     <span className="text-[8px] uppercase tracking-widest opacity-80 font-bold mb-0.5">Tadstech Entertainment</span>
-                     <span className="font-semibold">{phoneNumber}</span>
+                     <span className="text-xs opacity-80 font-medium mb-0.5">Tadstech entertainment</span>
+                     <span className="font-medium">{phoneNumber}</span>
                   </div>
                   
                   {/* Shrink QR Code */}
-                  <div className="absolute bottom-3 right-3 w-10 h-10 bg-white rounded p-0.5 shadow-md pointer-events-none">
+                  <div className="absolute bottom-3 right-3 w-10 h-10 bg-white rounded-lg p-0.5 pointer-events-none">
                      <img src="/qr_code.png" alt="QR Code" className="w-full h-full object-cover" 
                           onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2NjYyIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIyIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjMiPlFSPC90ZXh0Pjwvc3ZnPg==' }} />
                   </div>
                 </>
               )}
 
-              <div className="w-full flex-1 flex flex-col gap-4 bg-white border border-slate-100 rounded-xl p-4 shadow-lg overflow-hidden">
+              <div className="w-full flex-1 flex flex-col gap-4 bg-white border border-slate-100 rounded-xl p-4 overflow-hidden">
                 <div 
-                  className="text-slate-900 text-sm font-semibold whitespace-pre-wrap flex-shrink-0 leading-relaxed"
+                  className="text-slate-900 text-sm font-medium whitespace-pre-wrap flex-shrink-0 leading-relaxed"
                   style={{ fontFamily: '"Inter", "Noto Color Emoji", sans-serif' }}
                 >
                   {tweetData.text}
@@ -211,24 +211,24 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
               </div>
             </div>
 
-            <div className="w-full mt-4 flex justify-between items-center bg-bg-panel border border-border-strong/30 rounded p-3">
+            <div className="w-full mt-4 flex justify-between items-center bg-bg-panel border border-border-subtle rounded-lg p-3">
                <textarea 
                   value={tweetData.text} 
                   onChange={e => setTweetData({ ...tweetData, text: e.target.value })}
-                  className="w-full bg-bg-base border border-border-strong/50 p-2 text-text-main text-xs h-16 rounded outline-none focus:border-accent-primary/50"
+                  className="w-full bg-bg-base border border-border-subtle p-2 text-text-main text-xs h-16 rounded-lg outline-none focus:border-accent-primary/50"
                   placeholder="Edit text..."
                 />
             </div>
 
             <div className="w-full flex items-center gap-2 mt-2">
-              <label className="flex items-center gap-2 text-xs cursor-pointer hover:text-accent-light transition-colors">
+              <label className="flex items-center gap-2 text-xs cursor-pointer hover:text-text-main transition-colors">
                 <input 
                   type="checkbox" 
                   checked={applyStickers} 
                   onChange={e => setApplyStickers(e.target.checked)}
                   className="cursor-pointer"
                 />
-                <span>Apply Branding (QR & Number)</span>
+                <span>Apply branding (QR & number)</span>
               </label>
               
               {applyStickers && (
@@ -236,7 +236,7 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
                   type="text" 
                   value={phoneNumber} 
                   onChange={e => setPhoneNumber(e.target.value)}
-                  className="flex-1 bg-bg-base border border-border-strong/50 p-1.5 text-text-main text-xs rounded outline-none focus:border-accent-primary/50"
+                  className="flex-1 bg-bg-base border border-border-subtle p-1.5 text-text-main text-xs rounded-lg outline-none focus:border-accent-primary/50"
                   placeholder="Enter phone number"
                 />
               )}
@@ -249,27 +249,27 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
               <button 
                 onClick={handleSaveToPc}
                 disabled={savingToPc}
-                className="flex items-center justify-center gap-2 border border-info-base bg-info-subtle hover:bg-info-base/20 disabled:opacity-50 disabled:cursor-not-allowed text-info-text px-4 py-3 text-xs font-bold rounded-lg transition-all"
+                className="flex items-center justify-center gap-2 border border-info-base bg-info-subtle hover:bg-info-base/20 disabled:opacity-50 disabled:cursor-not-allowed text-info-text px-4 py-3 text-xs font-medium rounded-lg transition-colors"
               >
-                {savingToPc ? <RefreshCw className="w-3 h-3 animate-spin" /> : '💾'} 
+                {savingToPc ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />} 
                 {savingToPc ? 'Saving...' : 'Save to Computer'}
               </button>
               
               <button 
                 onClick={handleSendToSudo}
                 disabled={sendingToSudo}
-                className="flex items-center justify-center gap-2 border border-accent-primary bg-accent-subtle hover:bg-accent-primary/20 disabled:opacity-50 disabled:cursor-not-allowed text-accent-light px-4 py-3 text-xs font-bold rounded-lg transition-all shadow-[0_0_15px_rgba(139,92,246,0.1)]"
+                className="flex items-center justify-center gap-2 border border-accent-primary bg-bg-panel-hover hover:bg-accent-primary/20 disabled:opacity-50 disabled:cursor-not-allowed text-text-main px-4 py-3 text-xs font-medium rounded-lg transition-colors"
               >
-                {sendingToSudo ? <RefreshCw className="w-3 h-3 animate-spin" /> : '📱'} 
+                {sendingToSudo ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Smartphone className="w-3 h-3" />} 
                 {sendingToSudo ? 'Sending...' : 'Send to Mobile (Sudo)'}
               </button>
             </div>
             
             <button 
               onClick={() => setTweetData(null)}
-              className="w-full border border-border-strong text-text-muted hover:text-danger-text p-2.5 text-[10px] uppercase tracking-widest rounded transition-colors"
+              className="w-full border border-border-strong text-text-muted hover:text-danger-text p-2.5 text-xs rounded-lg transition-colors"
             >
-              Discard Preview
+              Discard preview
             </button>
           </div>
         </div>

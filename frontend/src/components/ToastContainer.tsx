@@ -18,7 +18,7 @@ export function ToastContainer({ toasts }: { toasts: Toast[] }) {
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             className={`px-4 py-2 rounded text-xs font-bold font-mono border shadow-lg ${
               t.type === 'success'
-                ? 'bg-bg-panel border-accent-primary text-accent-light'
+                ? 'bg-bg-panel border-accent-primary text-text-main'
                 : 'bg-bg-panel border-danger-base text-danger-text'
             }`}
           >

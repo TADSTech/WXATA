@@ -276,6 +276,18 @@ describe('useWXATASocket unit tests', () => {
     }
   });
 
+  it('ignores a late close from a socket that was already replaced', () => {
+    const { result } = renderHook(() => useWXATASocket('ws://localhost:4000'));
+    act(() => { wsInstances[0].simulateClose(); });
+    act(() => { vi.advanceTimersByTime(BACKOFF_DELAYS[0]); });
+    expect(wsInstances).toHaveLength(2);
+    act(() => { wsInstances[1].simulateOpen(); });
+    act(() => { wsInstances[0].simulateClose(); });   // stale socket reports closed again
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(wsInstances).toHaveLength(2);
+    expect(result.current.status).not.toBe('reconnecting');
+  });
+
   it('does NOT upgrade ws:// when window.location.protocol is http:', () => {
     Object.defineProperty(window, 'location', {
       value: { ...window.location, protocol: 'http:' },

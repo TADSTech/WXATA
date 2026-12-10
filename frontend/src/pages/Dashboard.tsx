@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Terminal, Shield, Activity, QrCode, Phone, Wifi, RefreshCw,
+  Terminal, ScrollText, Link2, Wrench, Zap, QrCode, Phone, Wifi, RefreshCw,
   LogOut, ChevronDown, ChevronUp, Plus, Trash2, Edit3, Save, X,
   Palette, BookOpen, GripVertical, Upload, Power, PowerOff, Download
 } from 'lucide-react';
@@ -13,6 +13,8 @@ import { TwitterGrabber } from '../components/TwitterGrabber';
 import MarketplaceBrowser from '../components/MarketplaceBrowser';
 import { HealthPanel, type Health } from '../components/HealthPanel';
 import { DASHBOARD_VERSION } from '../version';
+import { StatusLamp } from '../components/StatusLamp';
+import { connectionLabel } from '../connectionLabel';
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -134,7 +136,7 @@ function ToastContainer({ toasts }: { toasts: Toast[] }) {
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             className={`px-4 py-2 rounded text-xs font-bold font-mono border shadow-lg ${
               t.type === 'success'
-                ? 'bg-bg-panel border-accent-primary text-accent-light'
+                ? 'bg-bg-panel border-accent-primary text-text-main'
                 : 'bg-bg-panel border-danger-base text-danger-text'
             }`}
           >
@@ -161,15 +163,18 @@ function StatusBar({ connection, uptime, memory, wsStatus, wsAttempt }: StatusBa
   const isReconnecting = wsStatus === 'reconnecting';
 
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-4">
-      <h3 className="text-xs uppercase tracking-widest opacity-50 border-b border-border-strong/10 pb-2">Bot Status</h3>
-      <div className="space-y-3">
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-4">
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2">Bot status</h3>
+      <div className="space-y-3 text-sm">
         <div className="flex justify-between items-center">
           <span className="text-text-muted">Connection</span>
-          <span className={isConnected ? 'text-accent-light' : 'text-danger-text'}>{connection}</span>
+          <span className={`flex items-center gap-2 ${isConnected ? 'text-text-main' : 'text-danger-text'}`}>
+            <StatusLamp state={connection} />
+            {connectionLabel(connection)}
+          </span>
         </div>
         {isReconnecting && (
-          <div className="flex items-center gap-2 text-xs text-warning-text border border-warning-subtle bg-warning-subtle/20 px-2 py-1 rounded">
+          <div className="flex items-center gap-2 text-xs text-warning-text border border-warning-subtle bg-warning-subtle/20 px-2 py-1 rounded-lg">
             <RefreshCw className="w-3 h-3 animate-spin" />
             <span>Reconnecting... (attempt {wsAttempt})</span>
           </div>
@@ -221,19 +226,19 @@ function ConnectionPanel({
   };
 
   return (
-    <div className="bg-bg-panel border border-border-strong rounded p-6 overflow-hidden">
+    <div className="bg-bg-panel border border-border-strong rounded-lg p-6 overflow-hidden">
       <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
         {/* QR Method */}
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="p-4 bg-bg-panel border border-border-subtle rounded-xl">
             {qrData ? (
-              <div className="p-2 bg-white rounded">
+              <div className="p-2 bg-white rounded-lg">
                 <QRCodeSVG value={qrData} size={150} />
               </div>
             ) : (
               <div className="w-[150px] h-[150px] flex items-center justify-center border border-dashed border-border-subtle">
                 {isConnecting && authMethod === 'QR'
-                  ? <RefreshCw className="w-8 h-8 animate-spin text-accent-light" />
+                  ? <RefreshCw className="w-8 h-8 animate-spin text-text-main" />
                   : <QrCode className="w-12 h-12 text-accent-primary" />}
               </div>
             )}
@@ -241,7 +246,7 @@ function ConnectionPanel({
           <button
             onClick={onConnectQR}
             disabled={isConnecting}
-            className="flex items-center gap-2 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-bg-base px-6 py-2 rounded font-bold transition-all uppercase text-sm tracking-widest"
+            className="flex items-center gap-2 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-on-accent px-6 py-2 rounded-lg font-medium transition-colors text-sm"
           >
             <Wifi className="w-4 h-4" /> Connect QR
           </button>
@@ -253,8 +258,8 @@ function ConnectionPanel({
         <div className="flex flex-col items-center gap-4 w-full max-w-xs">
           {pairingCode ? (
             <div className="flex flex-col items-center gap-2">
-              <span className="text-xs uppercase text-text-muted">Pairing Code</span>
-              <div className="text-4xl font-mono font-black tracking-widest text-accent-light bg-bg-panel px-6 py-3 border border-border-strong rounded">
+              <span className="text-xs text-text-muted">Pairing code</span>
+              <div className="text-4xl font-mono font-medium text-text-main bg-bg-panel px-6 py-3 border border-border-strong rounded-lg">
                 {pairingCode}
               </div>
             </div>
@@ -264,7 +269,7 @@ function ConnectionPanel({
                 <input
                   type="text"
                   placeholder="Phone (e.g. 551199999999)"
-                  className="w-full bg-bg-panel border border-border-strong p-2 text-accent-light text-center font-mono focus:border-border-strong outline-none placeholder:text-accent-primary/50"
+                  className="w-full bg-bg-panel border border-border-strong p-2 text-text-main text-center font-mono focus:border-border-strong outline-none placeholder:text-accent-primary/50"
                   value={phoneNumber}
                   onChange={e => setPhoneNumber(e.target.value)}
                 />
@@ -272,7 +277,7 @@ function ConnectionPanel({
               <button
                 onClick={handleConnectPhone}
                 disabled={isConnecting || (showPhoneInput && !phoneNumber.trim())}
-                className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-strong hover:bg-accent-subtle disabled:border-border-strong disabled:text-text-muted text-accent-light px-6 py-2 rounded font-bold transition-all uppercase text-sm tracking-widest"
+                className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-strong hover:bg-bg-panel-hover disabled:border-border-strong disabled:text-text-muted text-text-main px-6 py-2 rounded-lg font-medium transition-colors text-sm"
               >
                 <Phone className="w-4 h-4" /> {showPhoneInput ? 'Link via Phone' : 'Connect Phone'}
               </button>
@@ -282,10 +287,10 @@ function ConnectionPanel({
       </div>
 
       {/* Action buttons */}
-      <div className="flex flex-wrap gap-2 justify-center mt-6 pt-4 border-t border-border-strong/10">
+      <div className="flex flex-wrap gap-2 justify-center mt-6 pt-4 border-t border-border-subtle">
         <button
           onClick={onRestart}
-          className="flex items-center gap-1.5 border border-border-strong hover:bg-accent-subtle px-3 py-1.5 text-xs rounded transition-colors"
+          className="flex items-center gap-1.5 border border-border-strong hover:bg-bg-panel-hover px-3 py-1.5 text-xs rounded-lg transition-colors"
         >
           <RefreshCw className="w-3 h-3" /> Restart
         </button>
@@ -293,7 +298,7 @@ function ConnectionPanel({
           onClick={() => {
             if (confirm('Log out of WhatsApp? You will need to scan a new QR code.')) onLogout();
           }}
-          className="flex items-center gap-1.5 border border-warning-subtle text-warning-text hover:bg-warning-subtle/20 px-3 py-1.5 text-xs rounded transition-colors"
+          className="flex items-center gap-1.5 border border-warning-subtle text-warning-text hover:bg-warning-subtle/20 px-3 py-1.5 text-xs rounded-lg transition-colors"
         >
           <LogOut className="w-3 h-3" /> Logout
         </button>
@@ -301,15 +306,15 @@ function ConnectionPanel({
           onClick={() => {
             if (confirm('Force-wipe all auth files? You will need to re-pair.')) onClearAuth();
           }}
-          className="flex items-center gap-1.5 border border-danger-subtle text-danger-text hover:bg-danger-subtle/20 px-3 py-1.5 text-xs rounded transition-colors"
+          className="flex items-center gap-1.5 border border-danger-subtle text-danger-text hover:bg-danger-subtle/20 px-3 py-1.5 text-xs rounded-lg transition-colors"
         >
-          <Trash2 className="w-3 h-3" /> Clear Auth
+          <Trash2 className="w-3 h-3" /> Clear auth
         </button>
         <button
           onClick={() => {
             if (confirm('Terminate the bot process? PM2 will stop it.')) onTerminate();
           }}
-          className="flex items-center gap-1.5 border border-danger-subtle text-danger-text hover:bg-danger-subtle/20 px-3 py-1.5 text-xs rounded transition-colors"
+          className="flex items-center gap-1.5 border border-danger-subtle text-danger-text hover:bg-danger-subtle/20 px-3 py-1.5 text-xs rounded-lg transition-colors"
         >
           <X className="w-3 h-3" /> Terminate
         </button>
@@ -337,10 +342,10 @@ function LogPanel({ logs }: { logs: LogEntry[] }) {
   }, [logs]);
 
   return (
-    <div className="flex-1 bg-bg-panel border border-border-subtle rounded p-4 flex flex-col gap-4 overflow-hidden min-h-[300px]">
-      <div className="flex justify-between items-center border-b border-border-strong/10 pb-2">
-        <span className="text-xs uppercase tracking-widest opacity-50">Real-time System Logs</span>
-        <span className="text-[10px] text-accent-primary">BAILEYS_SOCKET_STREAM</span>
+    <div className="flex-1 bg-bg-panel border border-border-subtle rounded-xl p-5 flex flex-col gap-4 overflow-hidden min-h-[300px]">
+      <div className="flex justify-between items-center border-b border-border-subtle pb-2">
+        <span className="text-xs text-text-muted">Real-time system logs</span>
+        <span className="text-xs text-text-muted">Live</span>
       </div>
       <div className="flex-1 overflow-y-auto space-y-0.5 text-xs font-mono custom-scrollbar">
         {logs.map((log, i) => {
@@ -350,7 +355,7 @@ function LogPanel({ logs }: { logs: LogEntry[] }) {
               key={i}
               initial={{ x: -10, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              className="hover:bg-accent-subtle px-1 py-0.5 rounded flex gap-2"
+              className="hover:bg-bg-panel-hover px-1 py-0.5 rounded-lg flex gap-2"
             >
               <span className="text-text-muted shrink-0">[{log.timestamp}]</span>
               <span className={`shrink-0 font-bold ${colorClass}`}>{log.type}:</span>
@@ -359,7 +364,7 @@ function LogPanel({ logs }: { logs: LogEntry[] }) {
           );
         })}
         {logs.length === 0 && (
-          <div className="text-accent-primary opacity-30 text-center mt-20 italic">Waiting for backend data...</div>
+          <div className="text-sm text-text-muted text-center mt-20">Waiting for logs</div>
         )}
         <div ref={bottomRef} />
       </div>
@@ -423,17 +428,17 @@ function ScriptManager({
   };
 
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-3">
-      <div className="flex justify-between items-center border-b border-border-strong/10 pb-2">
-        <h3 className="text-xs uppercase tracking-widest opacity-50">Scripts ({scriptKeys.length})</h3>
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-3">
+      <div className="flex justify-between items-center border-b border-border-subtle pb-2">
+        <h3 className="text-xs text-text-muted">Scripts ({scriptKeys.length})</h3>
         <div className="flex gap-2">
           <button
             onClick={onOpenMarketplace}
-            className="flex items-center gap-1 text-xs text-accent-primary hover:text-accent-light border border-accent-subtle px-2 py-1 rounded transition-colors"
+            className="flex items-center gap-1 text-xs text-text-main hover:bg-bg-panel-hover border border-border-subtle px-2 py-1 rounded-lg transition-colors"
           >
             <Download className="w-3 h-3" /> Marketplace
           </button>
-          <label className="flex items-center gap-1 text-xs text-accent-light hover:text-accent-light border border-border-strong px-2 py-1 rounded cursor-pointer">
+          <label className="flex items-center gap-1 text-xs text-text-main hover:text-text-main border border-border-strong px-2 py-1 rounded-lg cursor-pointer">
             <Upload className="w-3 h-3" /> Import
             <input
               type="file"
@@ -471,9 +476,9 @@ function ScriptManager({
           </label>
           <button
             onClick={() => { setAddingScript(true); setExpandedScript(null); }}
-            className="flex items-center gap-1 text-xs text-accent-light hover:text-accent-light border border-border-strong px-2 py-1 rounded"
+            className="flex items-center gap-1 text-xs text-text-main hover:text-text-main border border-border-strong px-2 py-1 rounded-lg"
           >
-            <Plus className="w-3 h-3" /> New Script
+            <Plus className="w-3 h-3" /> New script
           </button>
         </div>
       </div>
@@ -482,25 +487,25 @@ function ScriptManager({
       <AnimatePresence>
         {addingScript && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="border border-border-strong rounded p-3 space-y-2 text-xs bg-bg-panel">
+            <div className="border border-border-strong rounded-lg p-3 space-y-2 text-xs bg-bg-panel">
               <div className="grid grid-cols-2 gap-2">
                 <label className="block space-y-1">
-                  <span className="text-text-muted">Display Name</span>
-                  <input value={newScriptDraft.name} onChange={e => setNewScriptDraft(d => ({ ...d, name: e.target.value }))} placeholder="e.g. Get Weather" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                  <span className="text-text-muted">Display name</span>
+                  <input value={newScriptDraft.name} onChange={e => setNewScriptDraft(d => ({ ...d, name: e.target.value }))} placeholder="e.g. Get Weather" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong" />
                 </label>
                 <label className="block space-y-1">
                   <span className="text-text-muted">Trigger *</span>
-                  <input value={newScriptDraft.trigger} onChange={e => setNewScriptDraft(d => ({ ...d, trigger: e.target.value }))} placeholder="e.g. wt" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                  <input value={newScriptDraft.trigger} onChange={e => setNewScriptDraft(d => ({ ...d, trigger: e.target.value }))} placeholder="e.g. wt" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong" />
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block space-y-1">
                   <span className="text-text-muted">Aliases (comma separated)</span>
-                  <input value={newScriptDraft.aliases?.join(', ')} onChange={e => setNewScriptDraft(d => ({ ...d, aliases: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="weather, temp" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                  <input value={newScriptDraft.aliases?.join(', ')} onChange={e => setNewScriptDraft(d => ({ ...d, aliases: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} placeholder="weather, temp" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong" />
                 </label>
                 <label className="block space-y-1">
                   <span className="text-text-muted">Type</span>
-                  <select value={newScriptDraft.type || 'misc'} onChange={e => setNewScriptDraft(d => ({ ...d, type: e.target.value }))} className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong">
+                  <select value={newScriptDraft.type || 'misc'} onChange={e => setNewScriptDraft(d => ({ ...d, type: e.target.value }))} className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong">
                     <option value="core">core</option>
                     <option value="tools">tools</option>
                     <option value="admin">admin</option>
@@ -512,34 +517,34 @@ function ScriptManager({
               </div>
               <label className="block space-y-1">
                 <span className="text-text-muted">Description</span>
-                <input value={newScriptDraft.desc} onChange={e => setNewScriptDraft(d => ({ ...d, desc: e.target.value }))} placeholder="What does this script do?" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                <input value={newScriptDraft.desc} onChange={e => setNewScriptDraft(d => ({ ...d, desc: e.target.value }))} placeholder="What does this script do?" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong" />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block space-y-1">
                   <span className="text-text-muted">Target</span>
-                  <select value={newScriptDraft.target} onChange={e => setNewScriptDraft(d => ({ ...d, target: e.target.value }))} className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong">
+                  <select value={newScriptDraft.target} onChange={e => setNewScriptDraft(d => ({ ...d, target: e.target.value }))} className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong">
                     <option value="chat">chat</option>
                     <option value="self">self</option>
                   </select>
                 </label>
                 <label className="block space-y-1">
                   <span className="text-text-muted">Response</span>
-                  <input value={newScriptDraft.response} onChange={e => setNewScriptDraft(d => ({ ...d, response: e.target.value }))} placeholder="or use JS below" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                  <input value={newScriptDraft.response} onChange={e => setNewScriptDraft(d => ({ ...d, response: e.target.value }))} placeholder="or use JS below" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong" />
                 </label>
               </div>
               <label className="block space-y-1">
-                <span className="text-text-muted">JS Code (optional)</span>
-                <textarea rows={3} value={newScriptDraft.code} onChange={e => setNewScriptDraft(d => ({ ...d, code: e.target.value }))} placeholder="await sendTrackedMessage(sock, remoteJid, 'Hello!');" className="w-full bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong font-mono text-[11px]" />
+                <span className="text-text-muted">Js code (optional)</span>
+                <textarea rows={3} value={newScriptDraft.code} onChange={e => setNewScriptDraft(d => ({ ...d, code: e.target.value }))} placeholder="await sendTrackedMessage(sock, remoteJid, 'Hello!');" className="w-full bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong font-mono text-xs" />
               </label>
               <div className="flex gap-2 pt-1">
                 <button
                   onClick={handleAddScript}
                   disabled={!newScriptDraft.trigger.trim()}
-                  className="flex items-center gap-1 bg-accent-primary hover:bg-accent-hover disabled:opacity-40 text-bg-base px-3 py-1.5 rounded font-bold text-xs"
+                  className="flex items-center gap-1 bg-accent-primary hover:bg-accent-hover disabled:opacity-40 text-on-accent px-3 py-1.5 rounded-lg font-medium text-xs"
                 >
                   <Save className="w-3 h-3" /> Add
                 </button>
-                <button onClick={() => setAddingScript(false)} className="flex items-center gap-1 border border-border-strong hover:border-border-subtle text-text-muted px-3 py-1.5 rounded text-xs">
+                <button onClick={() => setAddingScript(false)} className="flex items-center gap-1 border border-border-strong hover:border-border-subtle text-text-muted px-3 py-1.5 rounded-lg text-xs">
                   <X className="w-3 h-3" /> Cancel
                 </button>
               </div>
@@ -561,11 +566,11 @@ function ScriptManager({
               onDragStart={() => handleDragStart(key)}
               onDragOver={e => handleDragOver(e, key)}
               onDrop={e => handleDrop(e, key)}
-              className="border border-border-strong/15 rounded overflow-hidden"
+              className="border border-border-subtle rounded-lg overflow-hidden"
             >
-              <div className="w-full flex items-center hover:bg-accent-subtle transition-colors">
+              <div className="w-full flex items-center hover:bg-bg-panel-hover transition-colors">
                 {/* Drag handle */}
-                <div className="px-2 py-2.5 cursor-grab active:cursor-grabbing text-text-muted hover:text-accent-light shrink-0" title="Drag to reorder">
+                <div className="px-2 py-2.5 cursor-grab active:cursor-grabbing text-text-muted hover:text-text-main shrink-0" title="Drag to reorder">
                   <GripVertical className="w-3.5 h-3.5" />
                 </div>
                 {/* Expand/collapse toggle */}
@@ -574,17 +579,17 @@ function ScriptManager({
                   className="flex-1 flex items-center justify-between p-2.5 text-left min-w-0"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Edit3 className="w-3 h-3 text-accent-primary shrink-0" />
-                    <span className="text-accent-light font-bold text-xs capitalize truncate">{script.name || key}</span>
+                    <Edit3 className="w-3 h-3 text-text-muted shrink-0" />
+                    <span className="text-text-main font-medium text-xs capitalize truncate">{script.name || key}</span>
                     <div className="flex items-center gap-1 shrink-0">
-                      <span className="text-text-muted text-[10px] font-mono">{prefix}{script.trigger}</span>
+                      <span className="text-text-muted text-xs font-mono">{prefix}{script.trigger}</span>
                       {script.aliases && script.aliases.length > 0 && (
-                        <span className="text-[9px] text-text-muted/50 font-mono">({script.aliases.join(', ')})</span>
+                        <span className="text-xs text-text-muted/50 font-mono">({script.aliases.join(', ')})</span>
                       )}
                     </div>
-                    {script.code && <span className="text-[9px] text-info-text border border-info-subtle px-1 rounded shrink-0">JS</span>}
-                    {script.type && <span className="text-[9px] text-warning-text border border-warning-subtle px-1 rounded shrink-0">{script.type}</span>}
-                    {script.disabled && <span className="text-[9px] text-danger-text border border-danger-subtle px-1 rounded shrink-0">OFF</span>}
+                    {script.code && <span className="text-xs text-info-text border border-info-subtle px-1 rounded-lg shrink-0">JS</span>}
+                    {script.type && <span className="text-xs text-warning-text border border-warning-subtle px-1 rounded-lg shrink-0">{script.type}</span>}
+                    {script.disabled && <span className="text-xs text-danger-text border border-danger-subtle px-1 rounded-lg shrink-0">OFF</span>}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
@@ -602,30 +607,30 @@ function ScriptManager({
               <AnimatePresence>
                 {isExpanded && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <div className="p-3 border-t border-border-strong/10 space-y-2 text-xs bg-bg-panel-hover">
+                    <div className="p-3 border-t border-border-subtle space-y-2 text-xs bg-bg-panel-hover">
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Full Name</span>
-                          <input value={script.name || key} onChange={e => handleScriptFieldChange(key, 'name', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                          <span className="text-text-muted text-xs">Full name</span>
+                          <input value={script.name || key} onChange={e => handleScriptFieldChange(key, 'name', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Trigger</span>
-                          <input value={script.trigger} onChange={e => handleScriptFieldChange(key, 'trigger', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                          <span className="text-text-muted text-xs">Trigger</span>
+                          <input value={script.trigger} onChange={e => handleScriptFieldChange(key, 'trigger', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                         </label>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Aliases (comma separated)</span>
+                          <span className="text-text-muted text-xs">Aliases (comma separated)</span>
                           <input
                             value={script.aliases?.join(', ') || ''}
                             onChange={e => handleScriptFieldChange(key, 'aliases' as keyof BotScript, e.target.value)}
-                            className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong"
+                            className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong"
                             placeholder="e.g. menu, m"
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Type</span>
-                          <select value={script.type || 'misc'} onChange={e => handleScriptFieldChange(key, 'type', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong">
+                          <span className="text-text-muted text-xs">Type</span>
+                          <select value={script.type || 'misc'} onChange={e => handleScriptFieldChange(key, 'type', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong">
                             <option value="core">core</option>
                             <option value="tools">tools</option>
                             <option value="admin">admin</option>
@@ -636,42 +641,42 @@ function ScriptManager({
                         </label>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-text-muted uppercase tracking-wider text-[10px]">Description</span>
-                        <input value={script.desc || ''} onChange={e => handleScriptFieldChange(key, 'desc', e.target.value)} placeholder="Shows in !menu" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                        <span className="text-text-muted text-xs">Description</span>
+                        <input value={script.desc || ''} onChange={e => handleScriptFieldChange(key, 'desc', e.target.value)} placeholder="Shows in !menu" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Target</span>
-                          <select value={script.target} onChange={e => handleScriptFieldChange(key, 'target', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong">
+                          <span className="text-text-muted text-xs">Target</span>
+                          <select value={script.target} onChange={e => handleScriptFieldChange(key, 'target', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong">
                             <option value="chat">chat</option>
                             <option value="self">self</option>
                           </select>
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-text-muted uppercase tracking-wider text-[10px]">Default Arg</span>
-                          <input value={script.defaultArgument || ''} onChange={e => handleScriptFieldChange(key, 'defaultArgument', e.target.value)} placeholder="self" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                          <span className="text-text-muted text-xs">Default arg</span>
+                          <input value={script.defaultArgument || ''} onChange={e => handleScriptFieldChange(key, 'defaultArgument', e.target.value)} placeholder="self" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                         </label>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-text-muted uppercase tracking-wider text-[10px]">Response Text</span>
-                        <input value={script.response} onChange={e => handleScriptFieldChange(key, 'response', e.target.value)} placeholder="Leave blank if using JS code" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                        <span className="text-text-muted text-xs">Response text</span>
+                        <input value={script.response} onChange={e => handleScriptFieldChange(key, 'response', e.target.value)} placeholder="Leave blank if using JS code" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                       </label>
                       <label className="block space-y-1">
-                        <span className="text-text-muted uppercase tracking-wider text-[10px]">JS Code</span>
-                        <textarea rows={6} value={script.code || ''} onChange={e => handleScriptFieldChange(key, 'code', e.target.value)} placeholder="await sendTrackedMessage(sock, remoteJid, 'Hello!');" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong font-mono text-[11px] resize-y" />
+                        <span className="text-text-muted text-xs">Js code</span>
+                        <textarea rows={6} value={script.code || ''} onChange={e => handleScriptFieldChange(key, 'code', e.target.value)} placeholder="await sendTrackedMessage(sock, remoteJid, 'Hello!');" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong font-mono text-xs resize-y" />
                       </label>
                       {key === 'summoner' && (
-                        <div className="border border-border-strong/15 rounded p-2 space-y-2">
-                          <div className="text-text-muted uppercase tracking-wider text-[10px]">Named Arguments</div>
+                        <div className="border border-border-subtle rounded-lg p-2 space-y-2">
+                          <div className="text-text-muted text-xs">Named arguments</div>
                           {['here', 'self'].map(argName => (
                             <div key={argName} className="grid grid-cols-2 gap-2">
                               <label className="block space-y-1">
-                                <span className="text-text-muted text-[10px]">{argName}.target</span>
-                                <input value={script.arguments?.[argName]?.target ?? ''} onChange={e => handleScriptArgumentChange(argName, 'target', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong" />
+                                <span className="text-text-muted text-xs">{argName}.target</span>
+                                <input value={script.arguments?.[argName]?.target ?? ''} onChange={e => handleScriptArgumentChange(argName, 'target', e.target.value)} className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong" />
                               </label>
                               <label className="block space-y-1">
-                                <span className="text-text-muted text-[10px]">{argName}.response</span>
-                                <input value={script.arguments?.[argName]?.response ?? ''} onChange={e => handleScriptArgumentChange(argName, 'response', e.target.value)} placeholder="optional" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-accent-light outline-none focus:border-border-strong placeholder:text-text-muted/30" />
+                                <span className="text-text-muted text-xs">{argName}.response</span>
+                                <input value={script.arguments?.[argName]?.response ?? ''} onChange={e => handleScriptArgumentChange(argName, 'response', e.target.value)} placeholder="optional" className="w-full bg-bg-panel border border-border-subtle p-1.5 text-text-main outline-none focus:border-border-strong placeholder:text-text-muted/30" />
                               </label>
                             </div>
                           ))}
@@ -682,8 +687,8 @@ function ScriptManager({
                           <button onClick={() => handleScriptFieldChange(key, 'disabled', !script.disabled)} className={`flex items-center gap-1 border px-2 py-1 rounded text-[10px] transition-colors ${script.disabled ? 'text-success-text hover:text-success-base border-success-subtle hover:border-success-base' : 'text-warning-text hover:text-warning-base border-warning-subtle hover:border-warning-base'}`}>
                             {script.disabled ? <Power className="w-3 h-3" /> : <PowerOff className="w-3 h-3" />} {script.disabled ? 'Enable' : 'Disable'}
                           </button>
-                          <button onClick={() => handleDeleteScript(key)} className="flex items-center gap-1 text-danger-text hover:text-danger-base border border-danger-subtle hover:border-danger-base px-2 py-1 rounded text-[10px] transition-colors">
-                            <Trash2 className="w-3 h-3" /> Delete Script
+                          <button onClick={() => handleDeleteScript(key)} className="flex items-center gap-1 text-danger-text hover:text-danger-base border border-danger-subtle hover:border-danger-base px-2 py-1 rounded-lg text-xs transition-colors">
+                            <Trash2 className="w-3 h-3" /> Delete script
                           </button>
                         </div>
                       )}
@@ -734,12 +739,12 @@ function PermissionsEditor({ permissions, onChange, onSave }: PermissionsEditorP
   };
 
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-4 text-xs">
-      <h3 className="text-xs uppercase tracking-widest opacity-50 border-b border-border-strong/10 pb-2">Permissions</h3>
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-4 text-xs">
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2">Permissions</h3>
 
       {/* allowAll toggle */}
-      <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded cursor-pointer">
-        <span className="text-text-muted uppercase tracking-wider">Allow All Chats</span>
+      <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded-lg cursor-pointer">
+        <span className="text-text-muted">Allow all chats</span>
         <input
           type="checkbox"
           checked={permissions.allowAll}
@@ -750,65 +755,65 @@ function PermissionsEditor({ permissions, onChange, onSave }: PermissionsEditorP
 
       {/* Chats list */}
       <div className="space-y-2">
-        <span className="text-text-muted uppercase tracking-wider">Allowed Chats</span>
+        <span className="text-text-muted">Allowed chats</span>
         <div className="flex gap-1">
           <input
             value={newChat}
             onChange={e => setNewChat(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addChat()}
             placeholder="chat-id or group JID"
-            className="flex-1 bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong"
+            className="flex-1 bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong"
           />
-          <button onClick={addChat} className="border border-border-strong px-2 py-1 hover:bg-accent-subtle transition-colors">
+          <button onClick={addChat} className="border border-border-strong px-2 py-1 hover:bg-bg-panel-hover transition-colors">
             <Plus className="w-3 h-3" />
           </button>
         </div>
         <div className="space-y-1 max-h-32 overflow-y-auto custom-scrollbar">
           {permissions.chats.map(c => (
-            <div key={c} className="flex items-center justify-between gap-2 border border-border-strong/10 px-2 py-1 rounded">
-              <span className="font-mono text-[10px] text-text-main truncate">{c}</span>
+            <div key={c} className="flex items-center justify-between gap-2 border border-border-subtle px-2 py-1 rounded-lg">
+              <span className="font-mono text-xs text-text-main truncate">{c}</span>
               <button onClick={() => removeChat(c)} className="text-danger-text hover:text-danger-base shrink-0">
                 <X className="w-3 h-3" />
               </button>
             </div>
           ))}
-          {permissions.chats.length === 0 && <div className="text-text-muted italic text-[10px]">No chats added</div>}
+          {permissions.chats.length === 0 && <div className="text-text-muted italic text-xs">No chats added</div>}
         </div>
       </div>
 
       {/* Numbers list */}
       <div className="space-y-2">
-        <span className="text-text-muted uppercase tracking-wider">Allowed Numbers</span>
+        <span className="text-text-muted">Allowed numbers</span>
         <div className="flex gap-1">
           <input
             value={newNumber}
             onChange={e => setNewNumber(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && addNumber()}
             placeholder="e.g. 551199999999"
-            className="flex-1 bg-bg-panel border border-border-strong p-1.5 text-accent-light outline-none focus:border-border-strong"
+            className="flex-1 bg-bg-panel border border-border-strong p-1.5 text-text-main outline-none focus:border-border-strong"
           />
-          <button onClick={addNumber} className="border border-border-strong px-2 py-1 hover:bg-accent-subtle transition-colors">
+          <button onClick={addNumber} className="border border-border-strong px-2 py-1 hover:bg-bg-panel-hover transition-colors">
             <Plus className="w-3 h-3" />
           </button>
         </div>
         <div className="space-y-1 max-h-32 overflow-y-auto custom-scrollbar">
           {permissions.numbers.map(n => (
-            <div key={n} className="flex items-center justify-between gap-2 border border-border-strong/10 px-2 py-1 rounded">
-              <span className="font-mono text-[10px] text-text-main">{n}</span>
+            <div key={n} className="flex items-center justify-between gap-2 border border-border-subtle px-2 py-1 rounded-lg">
+              <span className="font-mono text-xs text-text-main">{n}</span>
               <button onClick={() => removeNumber(n)} className="text-danger-text hover:text-danger-base shrink-0">
                 <X className="w-3 h-3" />
               </button>
             </div>
           ))}
-          {permissions.numbers.length === 0 && <div className="text-text-muted italic text-[10px]">No numbers added</div>}
+          {permissions.numbers.length === 0 && <div className="text-text-muted italic text-xs">No numbers added</div>}
         </div>
       </div>
 
       <button
         onClick={onSave}
-        className="w-full border border-border-strong bg-success-subtle text-accent-light hover:bg-accent-subtle px-4 py-2 text-xs font-bold transition-colors"
+        className="w-full bg-accent-primary text-on-accent hover:bg-accent-hover px-4 py-2 text-xs font-medium transition-colors"
       >
-        <Save className="w-3 h-3 inline mr-1" /> Save Permissions
+        <Save className="w-3 h-3 inline mr-1" /> Save permissions
       </button>
     </div>
   );
@@ -826,11 +831,11 @@ interface WelcomeEditorProps {
 
 function WelcomeEditor({ welcome, root, onChange, onRootChange, onSave }: WelcomeEditorProps) {
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-4 text-xs">
-      <h3 className="text-xs uppercase tracking-widest opacity-50 border-b border-border-strong/10 pb-2">Welcome On Connect</h3>
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-4 text-xs">
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2">Welcome on connect</h3>
 
-      <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded cursor-pointer">
-        <span className="text-text-muted uppercase tracking-wider">Enabled</span>
+      <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded-lg cursor-pointer">
+        <span className="text-text-muted">Enabled</span>
         <input
           type="checkbox"
           checked={welcome.enabled}
@@ -840,7 +845,7 @@ function WelcomeEditor({ welcome, root, onChange, onRootChange, onSave }: Welcom
       </label>
 
       <label className="block space-y-1">
-        <span className="text-text-muted uppercase tracking-wider">Welcome Text</span>
+        <span className="text-text-muted">Welcome text</span>
         <textarea
           value={welcome.text}
           onChange={e => onChange({ ...welcome, text: e.target.value })}
@@ -850,7 +855,7 @@ function WelcomeEditor({ welcome, root, onChange, onRootChange, onSave }: Welcom
       </label>
 
       <label className="block space-y-1">
-        <span className="text-text-muted uppercase tracking-wider">Root Target (self or phone number)</span>
+        <span className="text-text-muted">Root target (self or phone number)</span>
         <input
           type="text"
           value={root.target}
@@ -861,9 +866,9 @@ function WelcomeEditor({ welcome, root, onChange, onRootChange, onSave }: Welcom
 
       <button
         onClick={onSave}
-        className="w-full border border-border-strong bg-success-subtle text-accent-light hover:bg-accent-subtle px-4 py-2 text-xs font-bold transition-colors"
+        className="w-full bg-accent-primary text-on-accent hover:bg-accent-hover px-4 py-2 text-xs font-medium transition-colors"
       >
-        <Save className="w-3 h-3 inline mr-1" /> Save Welcome Config
+        <Save className="w-3 h-3 inline mr-1" /> Save welcome config
       </button>
     </div>
   );
@@ -881,10 +886,10 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
   const cfg = aza ?? DEFAULT_AZA;
   const inputCls = 'w-full bg-bg-panel border border-border-strong p-2 text-text-main outline-none focus:border-accent-primary transition-colors';
   const toggle = (label: string, hint: string, key: 'enabled' | 'allowGroups' | 'respondToSelf' | 'quoteReply') => (
-    <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded cursor-pointer">
+    <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded-lg cursor-pointer">
       <span>
-        <span className="text-text-muted uppercase tracking-wider block">{label}</span>
-        <span className="text-[11px] text-text-muted">{hint}</span>
+        <span className="text-text-muted block">{label}</span>
+        <span className="text-xs text-text-muted">{hint}</span>
       </span>
       <input
         type="checkbox"
@@ -896,13 +901,13 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
   );
 
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-4 text-xs">
-      <h3 className="text-xs uppercase tracking-widest opacity-50 border-b border-border-strong/10 pb-2">Aza Auto-Reply</h3>
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-4 text-xs">
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2">Aza auto-reply</h3>
 
       {toggle('Enabled', 'Send account details whenever a trigger word is said', 'enabled')}
 
       <label className="block space-y-1">
-        <span className="text-text-muted uppercase tracking-wider">Aza Text</span>
+        <span className="text-text-muted">Aza text</span>
         <textarea
           value={cfg.text}
           onChange={e => onChange({ ...cfg, text: e.target.value })}
@@ -912,7 +917,7 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
       </label>
 
       <label className="block space-y-1">
-        <span className="text-text-muted uppercase tracking-wider">Trigger Words (comma separated)</span>
+        <span className="text-text-muted">Trigger words (comma separated)</span>
         <input
           type="text"
           value={cfg.triggers.join(', ')}
@@ -922,7 +927,7 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
       </label>
 
       <label className="block space-y-1">
-        <span className="text-text-muted uppercase tracking-wider">Match Mode</span>
+        <span className="text-text-muted">Match mode</span>
         <select
           value={cfg.matchMode}
           onChange={e => onChange({ ...cfg, matchMode: e.target.value as BotAzaConfig['matchMode'] })}
@@ -936,7 +941,7 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1">
-          <span className="text-text-muted uppercase tracking-wider">Cooldown (s/chat)</span>
+          <span className="text-text-muted">Cooldown (s/chat)</span>
           <input
             type="number"
             min={0}
@@ -946,7 +951,7 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-text-muted uppercase tracking-wider">Reply Delay (s)</span>
+          <span className="text-text-muted">Reply delay (s)</span>
           <input
             type="number"
             min={0}
@@ -963,9 +968,9 @@ function AzaEditor({ aza, onChange, onSave }: AzaEditorProps) {
 
       <button
         onClick={onSave}
-        className="w-full border border-border-strong bg-success-subtle text-accent-light hover:bg-accent-subtle px-4 py-2 text-xs font-bold transition-colors"
+        className="w-full bg-accent-primary text-on-accent hover:bg-accent-hover px-4 py-2 text-xs font-medium transition-colors"
       >
-        <Save className="w-3 h-3 inline mr-1" /> Save Aza Config
+        <Save className="w-3 h-3 inline mr-1" /> Save Aza config
       </button>
     </div>
   );
@@ -998,14 +1003,14 @@ function ThemeSwitcher({ theme, setTheme, open, setOpen }: ThemeSwitcherProps) {
     <div className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-accent-light hover:text-accent-hover transition-colors focus:outline-none"
+        className="flex items-center gap-2 text-text-main hover:text-accent-hover transition-colors focus:outline-none"
       >
         <Palette className="w-4 h-4" />
-        <span className="uppercase text-xs hidden sm:inline">{theme}</span>
+        <span className="text-xs hidden sm:inline capitalize">{theme}</span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-4 bg-bg-panel border border-border-strong rounded-xl shadow-2xl overflow-hidden z-50 min-w-[280px] p-4 backdrop-blur-md bg-opacity-90">
-          <div className="text-[10px] uppercase tracking-widest text-text-muted mb-3 border-b border-border-subtle pb-2">Select Visual Identity</div>
+        <div className="absolute right-0 top-full mt-4 bg-bg-panel border border-border-strong rounded-xl overflow-hidden z-50 min-w-[280px] p-4 bg-opacity-90">
+          <div className="text-xs text-text-muted mb-3 border-b border-border-subtle pb-2">Select visual identity</div>
           <div className="grid grid-cols-2 gap-2">
             {KNOWN_THEMES.map(id => {
               const meta = THEME_META[id] ?? { name: id, color: '#888' };
@@ -1013,10 +1018,10 @@ function ThemeSwitcher({ theme, setTheme, open, setOpen }: ThemeSwitcherProps) {
                 <button
                   key={id}
                   onClick={() => { setTheme(id); setOpen(false); }}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${theme === id ? 'bg-accent-subtle ring-1 ring-accent-primary' : 'hover:bg-bg-panel-hover'}`}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${theme === id ? 'bg-bg-panel-hover ring-1 ring-accent-primary' : 'hover:bg-bg-panel-hover'}`}
                 >
                   <div className="w-4 h-4 rounded-full border border-border-strong shrink-0" style={{ backgroundColor: meta.color }} />
-                  <span className={`text-[11px] font-bold uppercase tracking-tight ${theme === id ? 'text-accent-light' : 'text-text-main'}`}>
+                  <span className={`text-[11px] font-bold   ${theme === id ? 'text-text-main' : 'text-text-main'}`}>
                     {meta.name}
                   </span>
                 </button>
@@ -1272,45 +1277,40 @@ const Dashboard = () => {
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
-    <div className="text-text-main font-mono p-6 flex flex-col gap-6 h-screen overflow-hidden">
+    <div className="text-text-main font-sans p-6 flex flex-col gap-6 h-screen overflow-hidden">
       <ToastContainer toasts={toasts} />
 
       {/* Header */}
       <header className="flex justify-between items-center border-b border-border-subtle pb-4">
         <div className="flex items-center gap-3">
           <Terminal className="w-6 h-6" />
-          <h1 className="text-xl font-bold tracking-tighter text-text-main">WXATA_DASHBOARD v1.0.0</h1>
+          <h1 className="text-lg font-medium text-text-main">WXATA_DASHBOARD <span className="font-mono text-sm font-normal text-text-muted">v{DASHBOARD_VERSION}</span></h1>
         </div>
         <div className="flex items-center gap-4 text-sm">
-          <div className="flex items-center gap-2 border border-border-strong rounded px-2 py-1 bg-bg-panel">
-            <span className="text-xs uppercase tracking-widest text-text-muted">Account:</span>
+          <div className="flex items-center gap-2 border border-border-strong rounded-lg px-2 py-1 bg-bg-panel">
+            <span className="text-xs text-text-muted">Account:</span>
             <select
               value={selectedAccountId}
               onChange={e => setSelectedAccountId(e.target.value as 'primary' | 'secondary')}
-              className="bg-transparent text-accent-light outline-none text-xs font-bold uppercase cursor-pointer"
+              className="bg-transparent text-text-main outline-none text-xs font-medium cursor-pointer"
             >
-              <option value="primary" className="bg-bg-panel text-accent-light">Primary</option>
-              <option value="secondary" className="bg-bg-panel text-accent-light">Secondary</option>
+              <option value="primary" className="bg-bg-panel text-text-main">Primary</option>
+              <option value="secondary" className="bg-bg-panel text-text-main">Secondary</option>
             </select>
           </div>
 
           <button
             onClick={() => navigate('/docs')}
-            className="flex items-center gap-2 text-text-muted hover:text-accent-light transition-colors uppercase text-xs tracking-widest border border-border-strong px-2 py-1 rounded"
+            className="flex items-center gap-2 text-text-muted hover:text-text-main transition-colors text-xs border border-border-strong px-2 py-1 rounded-lg"
           >
             <BookOpen className="w-3 h-3" /> Docs
           </button>
 
           <ThemeSwitcher theme={theme} setTheme={setTheme} open={showThemeMenu} setOpen={setShowThemeMenu} />
 
-          <div className="flex items-center gap-2">
-            <Activity className={`w-4 h-4 ${botStatus.connection === 'CONNECTED' ? 'animate-pulse text-accent-light' : 'text-danger-base'}`} />
-            <span className="hidden sm:inline">SYSTEM: {botStatus.connection}</span>
-          </div>
-          <span className="opacity-50">v{DASHBOARD_VERSION}</span>
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-accent-light" />
-            <span className="text-accent-light hidden sm:inline">ENCRYPTION: ACTIVE</span>
+          <div className="flex items-center gap-2 text-text-main">
+            <StatusLamp state={botStatus.connection} />
+            <span className="hidden sm:inline">{connectionLabel(botStatus.connection)}</span>
           </div>
         </div>
       </header>
@@ -1367,19 +1367,19 @@ const Dashboard = () => {
           <HealthPanel health={health} />
 
           {/* Global Config */}
-          <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-3 text-xs">
-            <h3 className="text-xs uppercase tracking-widest opacity-50 border-b border-border-strong/10 pb-2">Global Config</h3>
+          <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-3 text-xs">
+            <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2">Global config</h3>
             <label className="block space-y-1">
-              <span className="text-text-muted uppercase tracking-wider">Command Prefix</span>
+              <span className="text-text-muted">Command prefix</span>
               <input
                 type="text"
                 value={botInfo.prefix}
                 onChange={e => handlePrefixChange(e.currentTarget.value)}
-                className="w-full bg-bg-panel border border-border-strong p-2 text-accent-light outline-none focus:border-border-strong"
+                className="w-full bg-bg-panel border border-border-strong p-2 text-text-main outline-none focus:border-border-strong"
               />
             </label>
-            <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded cursor-pointer mt-2 bg-accent-subtle/10">
-                <span className="text-accent-primary uppercase tracking-wider">Beta: TV Mode Automation</span>
+            <label className="flex items-center justify-between gap-3 border border-border-subtle p-2 rounded-lg cursor-pointer mt-2 bg-bg-panel-hover">
+                <span className="text-text-main">Beta: TV mode automation</span>
                 <input
                   type="checkbox"
                   checked={!!botInfo.tvMode}
@@ -1400,38 +1400,38 @@ const Dashboard = () => {
                   className="w-4 h-4 accent-accent-primary"
                 />
               </label>
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-strong/10">
-              <span className="text-[10px] text-accent-primary uppercase tracking-wider">{configStatus || 'Ready'}</span>
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-border-subtle">
+              <span className="text-xs text-text-muted">{configStatus || 'Ready'}</span>
               <button
                 onClick={saveBotInfo}
-                className="border border-border-strong bg-success-subtle text-accent-light hover:bg-accent-subtle px-4 py-2 text-sm font-bold transition-colors shadow-[0_0_10px_var(--accent-subtle)]"
+                className="bg-accent-primary text-on-accent hover:bg-accent-hover px-4 py-2 text-sm font-medium transition-colors"
               >
-                SAVE CONFIG
+                Save config
               </button>
             </div>
           </div>
 
           
           {botInfo.tvMode && (
-            <div className="bg-accent-subtle/20 border border-accent-subtle p-4 rounded text-accent-light space-y-3">
-              <div className="font-bold uppercase tracking-widest text-xs">TV Mode Active</div>
+            <div className="bg-bg-panel-hover border border-border-subtle p-4 rounded-lg text-text-main space-y-3">
+              <div className="font-medium text-xs">TV mode active</div>
               <p className="text-xs">Your TV Mode dashboard is active for this account. Standard bot commands are disabled for non-root users.</p>
               <button
                 onClick={() => navigate(`/tv/${username}`)}
-                className="w-full border border-accent-primary bg-accent-primary hover:bg-accent-hover text-bg-base px-4 py-2 text-xs font-bold transition-colors uppercase tracking-widest"
+                className="w-full border border-accent-primary bg-accent-primary hover:bg-accent-hover text-on-accent px-4 py-2 text-xs font-medium transition-colors"
               >
-                Go to TV Dashboard
+                Go to TV dashboard
               </button>
             </div>
           )}
 
-          <div className={botInfo.tvMode ? "opacity-50 pointer-events-none" : ""}>
+          <div className={`space-y-6 ${botInfo.tvMode ? "opacity-50 pointer-events-none" : ""}`}>
               {/* Script Manager Button */}
               <button
                 onClick={() => setShowScriptModal(true)}
-                className="w-full border border-border-strong hover:bg-accent-subtle px-4 py-2 text-xs font-bold transition-colors rounded uppercase tracking-widest bg-accent-subtle text-accent-light"
+                className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-bg-panel-hover text-text-main px-4 py-2.5 text-sm font-medium rounded-xl transition-colors"
               >
-                📜 MANAGE SCRIPTS ({Object.keys(botInfo.scripts).length})
+                <ScrollText className="w-4 h-4 text-text-muted" /> Manage scripts ({Object.keys(botInfo.scripts).length})
               </button>
 
               {/* Permissions Editor */}
@@ -1460,23 +1460,23 @@ const Dashboard = () => {
           {/* X Link Grabber Button */}
           <button
             onClick={() => setShowTwitterModal(true)}
-            className="w-full bg-accent-subtle border border-border-subtle hover:bg-accent-subtle/80 text-accent-light px-4 py-3 font-semibold transition-all rounded-xl shadow-sm hover:shadow-md"
+            className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-bg-panel-hover text-text-main px-4 py-2.5 text-sm font-medium rounded-xl transition-colors"
           >
-            𝕏 X Link Grabber
+            <Link2 className="w-4 h-4 text-text-muted" /> X link grabber
           </button>
           <button
             onClick={() => navigate(`/tv/tools/${username}`)}
-            className="w-full bg-bg-panel border border-accent-subtle hover:bg-accent-subtle text-accent-light px-4 py-3 font-semibold transition-all rounded-xl shadow-sm hover:shadow-md"
+            className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-bg-panel-hover text-text-main px-4 py-2.5 text-sm font-medium rounded-xl transition-colors"
           >
-            🛠 TV Tools Suite
+            <Wrench className="w-4 h-4 text-text-muted" /> TV tools suite
           </button>
 
           {/* Quick Actions Button */}
           <button
             onClick={() => setShowQuickActionsModal(true)}
-            className="w-full border border-border-strong hover:bg-accent-subtle px-4 py-2 text-xs font-bold transition-colors rounded uppercase tracking-widest bg-accent-subtle text-accent-light"
+            className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-bg-panel-hover text-text-main px-4 py-2.5 text-sm font-medium rounded-xl transition-colors"
           >
-            ⚡ QUICK ACTIONS
+            <Zap className="w-4 h-4 text-text-muted" /> Quick actions
           </button>
 
         </div>
@@ -1498,11 +1498,11 @@ const Dashboard = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-bg-panel border border-border-strong rounded max-h-[90vh] overflow-y-auto w-full max-w-2xl custom-scrollbar"
+              className="bg-bg-panel border border-border-strong rounded-lg max-h-[90vh] overflow-y-auto w-full max-w-2xl custom-scrollbar"
             >
               <div className="p-4 border-b border-border-strong flex justify-between items-center sticky top-0 bg-bg-panel">
-                <h2 className="text-lg font-bold uppercase tracking-widest">Script Manager</h2>
-                <button onClick={() => setShowScriptModal(false)} className="text-text-muted hover:text-accent-light">
+                <h2 className="text-lg font-medium">Script manager</h2>
+                <button onClick={() => setShowScriptModal(false)} className="text-text-muted hover:text-text-main">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1544,32 +1544,32 @@ const Dashboard = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-bg-panel border border-border-strong rounded p-6 w-full max-w-sm"
+              className="bg-bg-panel border border-border-strong rounded-lg p-6 w-full max-w-sm"
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-bold uppercase tracking-widest">Quick Actions</h2>
-                <button onClick={() => setShowQuickActionsModal(false)} className="text-text-muted hover:text-accent-light">
+                <h2 className="text-lg font-medium">Quick actions</h2>
+                <button onClick={() => setShowQuickActionsModal(false)} className="text-text-muted hover:text-text-main">
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <div className="space-y-2">
                 <button
                   onClick={() => { handleQuickAction('RESTART_BOT'); setShowQuickActionsModal(false); }}
-                  className="w-full border border-border-strong hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-border-strong hover:bg-bg-panel-hover p-3 text-xs transition-colors font-medium"
                 >
-                  RESTART BOT
+                  Restart bot
                 </button>
                 <button
                   onClick={() => { handleQuickAction('TERMINATE'); setShowQuickActionsModal(false); }}
-                  className="w-full border border-danger-subtle text-danger-text hover:bg-danger-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-danger-subtle text-danger-text hover:bg-danger-subtle p-3 text-xs transition-colors font-medium"
                 >
-                  TERMINATE
+                  Terminate
                 </button>
                 <button
                   onClick={() => { handleQuickAction('CLEAR_LOGS'); setShowQuickActionsModal(false); }}
-                  className="w-full border border-border-strong hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-border-strong hover:bg-bg-panel-hover p-3 text-xs transition-colors font-medium"
                 >
-                  CLEAR LOGS
+                  Clear logs
                 </button>
                 <button
                   onClick={() => {
@@ -1578,21 +1578,21 @@ const Dashboard = () => {
                       setShowQuickActionsModal(false);
                     }
                   }}
-                  className="w-full border border-warning-subtle text-warning-text hover:bg-warning-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-warning-subtle text-warning-text hover:bg-warning-subtle p-3 text-xs transition-colors font-medium"
                 >
-                  REPAIR SESSIONS (KEEP LOGIN)
+                  Repair sessions (keep login)
                 </button>
                 <button
                   onClick={() => { handleQuickAction('CLEAR_LOG_FILES'); setShowQuickActionsModal(false); }}
-                  className="w-full border border-border-strong hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-border-strong hover:bg-bg-panel-hover p-3 text-xs transition-colors font-medium"
                 >
-                  CLEAR SERVER LOG FILES
+                  Clear server log files
                 </button>
                 <button
                   onClick={() => { handleQuickAction('EXPORT_DATA'); setShowQuickActionsModal(false); }}
-                  className="w-full border border-accent-subtle hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-border-subtle hover:bg-bg-panel-hover p-3 text-xs transition-colors font-medium"
                 >
-                  EXPORT DATA
+                  Export data
                 </button>
                 <button
                   onClick={() => {
@@ -1601,9 +1601,9 @@ const Dashboard = () => {
                       setShowQuickActionsModal(false);
                     }
                   }}
-                  className="w-full border border-danger-subtle text-danger-text hover:bg-danger-subtle p-3 text-xs transition-colors uppercase font-bold"
+                  className="w-full border border-danger-subtle text-danger-text hover:bg-danger-subtle p-3 text-xs transition-colors font-medium"
                 >
-                  RESET SESSION (NEW QR)
+                  Reset session (new QR)
                 </button>
               </div>
             </motion.div>
@@ -1626,11 +1626,11 @@ const Dashboard = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={e => e.stopPropagation()}
-              className="bg-bg-panel border border-border-strong rounded p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
+              className="bg-bg-panel border border-border-strong rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto"
             >
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-bold uppercase tracking-widest">X Link Grabber</h2>
-                <button onClick={() => setShowTwitterModal(false)} className="text-text-muted hover:text-accent-light">
+                <h2 className="text-lg font-medium">X link grabber</h2>
+                <button onClick={() => setShowTwitterModal(false)} className="text-text-muted hover:text-text-main">
                   <X className="w-5 h-5" />
                 </button>
               </div>

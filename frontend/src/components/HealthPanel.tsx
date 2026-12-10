@@ -14,7 +14,7 @@ export interface Health {
 }
 
 // Steal above these means the host, not the bot, is the bottleneck.
-const stealTone = (n: number) => (n >= 60 ? 'text-danger-text' : n >= 30 ? 'text-warning-text' : 'text-accent-light');
+const stealTone = (n: number) => (n >= 60 ? 'text-danger-text' : n >= 30 ? 'text-warning-text' : 'text-text-main');
 
 function Row({ label, value, tone = '' }: { label: string; value: string | number; tone?: string }) {
   return (
@@ -31,9 +31,9 @@ export function HealthPanel({ health }: { health: Health | null }) {
   const steal = health.cpuSteal;
 
   return (
-    <div className="bg-bg-panel border border-border-subtle rounded-2xl p-5 space-y-3 shadow-sm text-xs">
-      <h3 className="uppercase tracking-wide opacity-60 border-b border-border-subtle pb-2 font-medium flex items-center gap-2">
-        <Cpu className="w-3.5 h-3.5" /> System Health
+    <div className="bg-bg-panel border border-border-subtle rounded-xl p-5 space-y-3 text-sm">
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2 flex items-center gap-2">
+        <Cpu className="w-3.5 h-3.5" /> System health
       </h3>
       <Row label="Server version" value={`v${health.version}`} />
       {outdated && (

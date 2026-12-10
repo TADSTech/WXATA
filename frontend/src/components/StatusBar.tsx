@@ -28,11 +28,11 @@ export function StatusBar({ connection, uptime, memory, wsStatus, wsAttempt }: S
 
   return (
     <div className="bg-bg-panel border border-border-subtle rounded-2xl p-5 space-y-4 shadow-sm">
-      <h3 className="text-xs uppercase tracking-wide opacity-60 border-b border-border-subtle pb-2 font-medium">Bot Status</h3>
+      <h3 className="text-xs text-text-muted border-b border-border-subtle pb-2 font-medium">Bot status</h3>
       <div className="space-y-3">
         <div className="flex justify-between items-center">
           <span className="text-text-muted">Connection</span>
-          <span className={`font-medium ${isConnected ? 'text-accent-light' : 'text-danger-text'}`}>{connection}</span>
+          <span className={`font-medium ${isConnected ? 'text-text-main' : 'text-danger-text'}`}>{connection}</span>
         </div>
         {isReconnecting && (
           <div className="flex items-center gap-2 text-xs text-warning-text border border-warning-subtle bg-warning-subtle px-2.5 py-1.5 rounded-xl">
@@ -98,7 +98,7 @@ export function ConnectionPanel({
             ) : (
               <div className="w-[140px] h-[140px] flex items-center justify-center border-2 border-dashed border-border-subtle rounded-xl">
                 {isConnecting && authMethod === 'QR'
-                  ? <RefreshCw className="w-8 h-8 animate-spin text-accent-light" />
+                  ? <RefreshCw className="w-8 h-8 animate-spin text-text-main" />
                   : <QrCode className="w-12 h-12 text-accent-primary" />}
               </div>
             )}
@@ -106,7 +106,7 @@ export function ConnectionPanel({
           <button
             onClick={onConnectQR}
             disabled={isConnecting}
-            className="flex items-center gap-2 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-white px-7 py-3 rounded-xl font-semibold transition-all uppercase text-sm tracking-wide shadow-sm hover:shadow-md"
+            className="flex items-center gap-2 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-white px-7 py-3 rounded-xl font-medium transition-colors text-sm shadow-sm"
           >
             <Wifi className="w-4.5 h-4.5" /> Connect QR
           </button>
@@ -118,8 +118,8 @@ export function ConnectionPanel({
         <div className="flex flex-col items-center gap-4 w-full max-w-xs">
           {pairingCode ? (
             <div className="flex flex-col items-center gap-3">
-              <span className="text-xs uppercase text-text-muted font-medium">Pairing Code</span>
-              <div className="text-4xl font-mono font-bold tracking-widest text-accent-light bg-accent-subtle px-7 py-4 border border-border-subtle rounded-2xl">
+              <span className="text-xs text-text-muted font-medium">Pairing code</span>
+              <div className="text-4xl font-mono font-medium text-text-main bg-bg-panel-hover px-7 py-4 border border-border-subtle rounded-2xl">
                 {pairingCode}
               </div>
             </div>
@@ -129,7 +129,7 @@ export function ConnectionPanel({
                 <input
                   type="text"
                   placeholder="Phone (e.g. 551199999999)"
-                  className="w-full bg-bg-panel-hover border border-border-subtle p-3 text-text-main text-center font-mono focus:border-accent-primary focus:ring-2 focus:ring-accent-subtle outline-none placeholder:text-text-muted rounded-xl transition-all"
+                  className="w-full bg-bg-panel-hover border border-border-subtle p-3 text-text-main text-center font-mono focus:border-accent-primary focus:ring-2 focus:ring-accent-subtle outline-none placeholder:text-text-muted rounded-xl transition-colors"
                   value={phoneNumber}
                   onChange={e => setPhoneNumber(e.target.value)}
                 />
@@ -137,7 +137,7 @@ export function ConnectionPanel({
               <button
                 onClick={handleConnectPhone}
                 disabled={isConnecting || (showPhoneInput && !phoneNumber.trim())}
-                className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-accent-subtle disabled:border-border-subtle disabled:text-text-muted text-accent-light px-6 py-3 rounded-xl font-semibold transition-all uppercase text-sm tracking-wide shadow-sm"
+                className="w-full flex items-center justify-center gap-2 bg-bg-panel border border-border-subtle hover:bg-bg-panel-hover disabled:border-border-subtle disabled:text-text-muted text-text-main px-6 py-3 rounded-xl font-medium transition-colors text-sm shadow-sm"
               >
                 <Phone className="w-4.5 h-4.5" /> {showPhoneInput ? 'Link via Phone' : 'Connect Phone'}
               </button>
@@ -196,8 +196,8 @@ export function LogPanel({ logs }: { logs: LogEntry[] }) {
   return (
     <div className="flex-1 bg-bg-panel border border-border-subtle rounded-2xl p-5 flex flex-col gap-4 overflow-hidden min-h-[300px] shadow-sm">
       <div className="flex justify-between items-center border-b border-border-subtle pb-2">
-        <span className="text-xs uppercase tracking-wide opacity-60 font-medium">Real-time System Logs</span>
-        <span className="text-[10px] text-accent-primary">BAILEYS_SOCKET_STREAM</span>
+        <span className="text-xs text-text-muted font-medium">Real-time system logs</span>
+        <span className="text-xs text-accent-primary">Baileys_socket_stream</span>
       </div>
       <div className="flex-1 overflow-y-auto space-y-1 text-xs font-mono custom-scrollbar">
         {logs.map((log, i) => {
@@ -257,8 +257,8 @@ export function ThemeSwitcher({ theme, setTheme, open, setOpen }: ThemeSwitcherP
         <span className="text-xs font-medium">{theme}</span>
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-3 bg-bg-panel border border-border-subtle rounded-2xl shadow-xl overflow-hidden z-50 min-w-[280px] p-4">
-          <div className="text-xs uppercase tracking-wide text-text-muted mb-3 border-b border-border-subtle pb-2 font-medium">Select Visual Identity</div>
+        <div className="absolute right-0 top-full mt-3 bg-bg-panel border border-border-subtle rounded-2xl overflow-hidden z-50 min-w-[280px] p-4">
+          <div className="text-xs text-text-muted mb-3 border-b border-border-subtle pb-2 font-medium">Select visual identity</div>
           <div className="grid grid-cols-2 gap-2">
             {KNOWN_THEMES.map(id => {
               const meta = THEME_META[id] ?? { name: id, color: '#888' };
@@ -266,10 +266,10 @@ export function ThemeSwitcher({ theme, setTheme, open, setOpen }: ThemeSwitcherP
                 <button
                   key={id}
                   onClick={() => { setTheme(id); setOpen(false); }}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all ${theme === id ? 'bg-accent-subtle ring-1 ring-accent-primary' : 'hover:bg-bg-panel-hover'}`}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors ${theme === id ? 'bg-bg-panel-hover ring-1 ring-accent-primary' : 'hover:bg-bg-panel-hover'}`}
                 >
                   <div className="w-4.5 h-4.5 rounded-full border border-border-subtle shrink-0" style={{ backgroundColor: meta.color }} />
-                  <span className={`text-sm font-semibold ${theme === id ? 'text-accent-light' : 'text-text-main'}`}>
+                  <span className={`text-sm font-semibold ${theme === id ? 'text-text-main' : 'text-text-main'}`}>
                     {meta.name}
                   </span>
                 </button>

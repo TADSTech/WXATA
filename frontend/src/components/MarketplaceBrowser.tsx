@@ -145,31 +145,31 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
         onClick={e => e.stopPropagation()}
-        className="bg-bg-panel border border-border-strong rounded w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden"
+        className="bg-bg-panel border border-border-strong rounded-lg w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="p-4 border-b border-border-strong flex justify-between items-center shrink-0">
-          <h2 className="text-lg font-bold uppercase tracking-widest">Marketplace</h2>
-          <button onClick={onClose} className="text-text-muted hover:text-accent-light text-lg">&times;</button>
+          <h2 className="text-lg font-medium">Marketplace</h2>
+          <button onClick={onClose} className="text-text-muted hover:text-text-main text-lg">&times;</button>
         </div>
 
         {/* Search & Filters */}
-        <div className="p-3 border-b border-border-strong/50 flex gap-2 shrink-0">
+        <div className="p-3 border-b border-border-subtle flex gap-2 shrink-0">
           <div className="relative flex-1">
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search plugins..."
-              className="w-full bg-bg-panel border border-border-strong pl-7 pr-3 py-1.5 text-accent-light text-xs outline-none focus:border-accent-primary placeholder:text-text-muted/50"
+              className="w-full bg-bg-panel border border-border-strong pl-7 pr-3 py-1.5 text-text-main text-xs outline-none focus:border-accent-primary placeholder:text-text-muted/50"
             />
           </div>
           <select
             value={typeFilter}
             onChange={e => setTypeFilter(e.target.value)}
-            className="bg-bg-panel border border-border-strong px-2 py-1 text-xs text-accent-light outline-none"
+            className="bg-bg-panel border border-border-strong px-2 py-1 text-xs text-text-main outline-none"
           >
-            <option value="">All Types</option>
+            <option value="">All types</option>
             {types.map(t => (
               <option key={t} value={t}>{t}</option>
             ))}
@@ -179,7 +179,7 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
         {/* Plugin List */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
           {loading && (
-            <div className="text-center text-text-muted py-12 text-xs uppercase tracking-widest">Loading plugins...</div>
+            <div className="text-center text-text-muted py-12 text-xs">Loading plugins...</div>
           )}
           {error && (
             <div className="text-center text-danger-text py-12 text-xs">{error}</div>
@@ -195,21 +195,21 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
             return (
               <div
                 key={plugin.id}
-                className="border border-border-strong/30 rounded p-3 hover:border-border-strong transition-colors"
+                className="border border-border-subtle rounded-lg p-3 hover:border-border-strong transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-accent-light font-bold text-sm">{plugin.name}</span>
-                      <span className={`text-[10px] border px-1.5 py-0.5 rounded uppercase font-bold ${colorClass}`}>
+                      <span className="text-text-main font-medium text-sm">{plugin.name}</span>
+                      <span className={`text-[10px] border px-1.5 py-0.5 rounded  font-bold ${colorClass}`}>
                         {plugin.type}
                       </span>
                       {plugin.version && (
-                        <span className="text-[10px] text-text-muted">v{plugin.version}</span>
+                        <span className="text-xs text-text-muted">v{plugin.version}</span>
                       )}
                     </div>
-                    <p className="text-[11px] text-text-muted mb-2 line-clamp-2">{plugin.description}</p>
-                    <div className="flex items-center gap-3 text-[10px] text-text-muted">
+                    <p className="text-xs text-text-muted mb-2 line-clamp-2">{plugin.description}</p>
+                    <div className="flex items-center gap-3 text-xs text-text-muted">
                       <span className="flex items-center gap-1">
                         <span className="font-mono text-accent-primary">!{plugin.trigger}</span>
                         {plugin.aliases?.length > 0 && (
@@ -231,17 +231,17 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {alreadyInstalled ? (
-                      <span className="text-[10px] text-success-text border border-success-subtle px-2 py-1 rounded uppercase font-bold">
+                      <span className="text-xs text-success-text border border-success-subtle px-2 py-1 rounded-lg font-medium">
                         Installed
                       </span>
                     ) : (
                       <button
                         onClick={() => handleInstall(plugin)}
                         disabled={isInstallingThis}
-                        className="flex items-center gap-1 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-bg-base px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wider transition-colors"
+                        className="flex items-center gap-1 bg-accent-primary hover:bg-accent-hover disabled:opacity-50 text-on-accent px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
                       >
                         {isInstallingThis ? (
-                          <span className="animate-pulse">...</span>
+                          <span className="">...</span>
                         ) : (
                           <>
                             <Download className="w-3 h-3" /> Install
@@ -257,15 +257,15 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-border-strong/50 flex justify-between items-center text-[10px] text-text-muted shrink-0">
+        <div className="p-3 border-t border-border-subtle flex justify-between items-center text-xs text-text-muted shrink-0">
           <span>{filtered.length} plugin{filtered.length !== 1 ? 's' : ''}</span>
           <a
             href="/marketplace"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-accent-primary hover:text-accent-light transition-colors"
+            className="flex items-center gap-1 text-accent-primary hover:text-text-main transition-colors"
           >
-            <ExternalLink className="w-2.5 h-2.5" /> Open Full Marketplace
+            <ExternalLink className="w-2.5 h-2.5" /> Open full marketplace
           </a>
         </div>
       </div>
