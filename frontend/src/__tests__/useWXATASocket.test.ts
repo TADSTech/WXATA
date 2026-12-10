@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook as rtlRenderHook, act } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { BACKOFF_DELAYS, useWXATASocket } from '../hooks/useWXATASocket';
 
@@ -31,6 +31,13 @@ interface MockWsInstance {
 }
 
 let wsInstances: MockWsInstance[] = [];
+
+// The hook defers connect() by a 0ms timer (StrictMode guard); flush it so tests see the socket.
+function renderHook<T>(cb: () => T) {
+  const r = rtlRenderHook(cb);
+  act(() => { vi.advanceTimersByTime(0); });
+  return r;
+}
 
 class ControllableMockWebSocket implements MockWsInstance {
   static CONNECTING = 0;

@@ -1,6 +1,6 @@
 {
   "name": "wxata",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "FOSS WhatsApp Bot Platform with Bun + Baileys",
   "main": "index.js",
   "scripts": {

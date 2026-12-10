@@ -51,8 +51,8 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
         user: data.user
       };
       setTweetData(normalizedData);
-    } catch (err: any) {
-      const errorMsg = err.message || 'Unknown error';
+    } catch (err) {
+      const errorMsg = (err as Error).message || 'Unknown error';
       setError(errorMsg);
     } finally {
       setFetching(false);
@@ -85,8 +85,8 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
       document.body.removeChild(link);
       
       addToast('Draft saved & image downloaded!', 'success');
-    } catch (err: any) {
-      addToast(`Failed to save: ${err.message}`, 'error');
+    } catch (err) {
+      addToast(`Failed to save: ${(err as Error).message}`, 'error');
     } finally {
       setSavingToPc(false);
     }
@@ -116,9 +116,9 @@ export function TwitterGrabber({ addToast, selectedAccountId }: TwitterGrabberPr
       } else {
         throw new Error(data.error || response.statusText);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to send to sudo number:', err);
-      addToast(`Mobile send failed: ${err.message}`, 'error');
+      addToast(`Mobile send failed: ${(err as Error).message}`, 'error');
     } finally {
       setSendingToSudo(false);
     }

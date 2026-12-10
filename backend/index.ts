@@ -1,4 +1,5 @@
-import { WXATAConnection } from "./connection";
+import { WXATAConnection, clearSignalSessions } from "./connection";
+import { stats } from "./health";
 // @ts-ignore
 import * as qrcode from "qrcode-terminal";
 import { dashboard } from "./DashboardServer";
@@ -3040,6 +3041,8 @@ async function ensureConfigFiles(accountId: string): Promise<void> {
 const connectionManagers = new Map<string, WXATAConnection>();
 const lastConnectionParamsMap = new Map<string, { method: string; phoneNumber?: string }>();
 const lastMessageAtMap = new Map<string, number>();
+// Consecutive watchdog restarts without a message; doubles the silence threshold so a dead network doesn't cause a redelivery storm.
+const watchdogStrikes = new Map<string, number>();
 
 // Shared connection launcher used by the dashboard, watchdog, and boot-time
 // auto-restore so every path wires identical handlers.
@@ -3064,7 +3067,7 @@ async function launchConnection(
       attachMessageHandler(
         sock,
         accountId,
-        () => lastMessageAtMap.set(accountId, Date.now()),
+        () => { lastMessageAtMap.set(accountId, Date.now()); watchdogStrikes.delete(accountId); },
       );
     },
     onOpen: () => {
@@ -3133,7 +3136,13 @@ async function startBot() {
       const lastMessageAt = lastMessageAtMap.get(accountId) || Date.now();
       const silentMs = Date.now() - lastMessageAt;
       
-      if (silentMs > WATCHDOG_TIMEOUT_MS) {
+      const strikes = watchdogStrikes.get(accountId) ?? 0;
+      if (silentMs > WATCHDOG_TIMEOUT_MS * 2 ** Math.min(strikes, 3)) {
+        // The connection manager is already backing off; restarting it would reset that backoff.
+        if (connectionManager.isReconnecting()) {
+          lastMessageAtMap.set(accountId, Date.now());
+          continue;
+        }
         // Check if the websocket is actually still connected before doing anything drastic
         const wsRef = (sock as any).ws;
         const isWsOpen = wsRef && typeof wsRef.readyState === 'number' && wsRef.readyState === 1; // 1 = OPEN
@@ -3151,6 +3160,8 @@ async function startBot() {
         dashboard.log(accountId, "WARN", `Watchdog: No messages for ${Math.round(silentMs / 1000)}s and WS is closed — triggering reconnect...`);
         console.log(`🔁 Watchdog triggered after ${Math.round(silentMs / 1000)}s silence + dead WS for ${accountId} — reconnecting`);
         lastMessageAtMap.set(accountId, Date.now());
+        watchdogStrikes.set(accountId, strikes + 1);
+        stats.watchdogRestarts++;
 
         try {
           // Clean up the dead socket (this is safe — it's already dead)
@@ -3272,6 +3283,21 @@ async function startBot() {
             dashboard.setConnectionStatus(accountId, "DISCONNECTED");
             dashboard.log(accountId, "SUCCESS", "Session cleared. System ready for new pairing.");
             break;
+          case "CLEAR_SESSIONS": {
+            dashboard.log(accountId, "WARN", "Clearing Signal sessions (credentials kept)...");
+            if (connectionManager) { await connectionManager.destroy(); connectionManagers.delete(accountId); }
+            const removed = await clearSignalSessions(accountId);
+            dashboard.log(accountId, "SUCCESS", `Removed ${removed} session files. Reconnecting...`);
+            await launchConnection(accountId, lastConnectionParamsMap.get(accountId) ?? { method: "AUTO" });
+            break;
+          }
+          case "CLEAR_LOG_FILES": {
+            const logsDir = path.resolve(__dirname, "..", "logs");
+            const names = (await fs.readdir(logsDir).catch(() => [] as string[])).filter(n => n.endsWith(".log"));
+            await Promise.all(names.map(n => fs.truncate(path.join(logsDir, n), 0).catch(() => {})));
+            dashboard.log(accountId, "SUCCESS", `Truncated ${names.length} log file(s).`);
+            break;
+          }
           case "CLEAR_AUTH":
             dashboard.log(accountId, "WARN", "Force-clearing auth files...");
             if (connectionManager) {

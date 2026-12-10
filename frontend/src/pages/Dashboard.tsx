@@ -11,6 +11,8 @@ import { useTheme, KNOWN_THEMES, type Theme } from '../components/ThemeProvider'
 import { useWXATASocket } from '../hooks/useWXATASocket';
 import { TwitterGrabber } from '../components/TwitterGrabber';
 import MarketplaceBrowser from '../components/MarketplaceBrowser';
+import { HealthPanel, type Health } from '../components/HealthPanel';
+import { DASHBOARD_VERSION } from '../version';
 
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
@@ -460,7 +462,7 @@ function ScriptManager({
                     };
                     setBotInfo(prev => ({ ...prev, scripts: { ...prev.scripts, [key]: script } }));
                     setExpandedScript(key);
-                  } catch {}
+                  } catch { /* ignore malformed script file */ }
                 };
                 reader.readAsText(file);
                 e.target.value = '';
@@ -1067,6 +1069,7 @@ const Dashboard = () => {
   const [selectedAccountId, setSelectedAccountId] = useState<'primary' | 'secondary'>(() => {
     return (localStorage.getItem('selectedAccountId') as 'primary' | 'secondary') || 'primary';
   });
+  const [health, setHealth] = useState<Health | null>(null);
   const [botStatus, setBotStatus] = useState({ connection: 'DISCONNECTED', uptime: '00h 00m 00s', memory: '0MB / 512MB' });
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [qrData, setQrData] = useState<string | null>(null);
@@ -1128,6 +1131,7 @@ const Dashboard = () => {
         uptime: (s.uptime as string) ?? '00h 00m 00s',
         memory: (s.memory as string) ?? '0MB / 512MB',
       });
+      setHealth((s.health as Health | undefined) ?? null);
       if (conn === 'CONNECTED') {
         setAuthMethod('NONE');
         setQrData(null);
@@ -1265,33 +1269,6 @@ const Dashboard = () => {
     addToast('Saved', 'success');
   };
 
-  // ── Loading screen ──────────────────────────────────────────────────────────
-  if (false) {
-    return (
-      <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center font-mono relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--theme-accent-subtle)_0%,transparent_70%)] opacity-50" />
-        <div className="z-10 flex flex-col items-center gap-6">
-          <div className="relative">
-            <div className="absolute inset-0 blur-xl bg-accent-primary opacity-20 animate-pulse" />
-            <Activity className="text-accent-primary w-12 h-12 relative animate-spin-slow" />
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <h2 className="text-accent-light text-xl font-black tracking-[0.4em] uppercase">SYSTEM_AUTH</h2>
-            <div className="flex gap-1">
-              {[0, 1, 2].map(i => (
-                <motion.div
-                  key={i}
-                  animate={{ opacity: [0.3, 1, 0.3] }}
-                  transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
-                  className="w-1.5 h-1.5 rounded-full bg-accent-primary"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // ── Main render ─────────────────────────────────────────────────────────────
   return (
@@ -1330,6 +1307,7 @@ const Dashboard = () => {
             <Activity className={`w-4 h-4 ${botStatus.connection === 'CONNECTED' ? 'animate-pulse text-accent-light' : 'text-danger-base'}`} />
             <span className="hidden sm:inline">SYSTEM: {botStatus.connection}</span>
           </div>
+          <span className="opacity-50">v{DASHBOARD_VERSION}</span>
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-accent-light" />
             <span className="text-accent-light hidden sm:inline">ENCRYPTION: ACTIVE</span>
@@ -1385,6 +1363,8 @@ const Dashboard = () => {
             wsStatus={wsStatus}
             wsAttempt={wsAttempt}
           />
+
+          <HealthPanel health={health} />
 
           {/* Global Config */}
           <div className="bg-bg-panel border border-border-subtle rounded p-4 space-y-3 text-xs">
@@ -1590,6 +1570,23 @@ const Dashboard = () => {
                   className="w-full border border-border-strong hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
                 >
                   CLEAR LOGS
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirm('Clear Signal sessions and reconnect? Credentials are kept, so no new QR is needed.')) {
+                      handleQuickAction('CLEAR_SESSIONS');
+                      setShowQuickActionsModal(false);
+                    }
+                  }}
+                  className="w-full border border-warning-subtle text-warning-text hover:bg-warning-subtle p-3 text-xs transition-colors uppercase font-bold"
+                >
+                  REPAIR SESSIONS (KEEP LOGIN)
+                </button>
+                <button
+                  onClick={() => { handleQuickAction('CLEAR_LOG_FILES'); setShowQuickActionsModal(false); }}
+                  className="w-full border border-border-strong hover:bg-accent-subtle p-3 text-xs transition-colors uppercase font-bold"
+                >
+                  CLEAR SERVER LOG FILES
                 </button>
                 <button
                   onClick={() => { handleQuickAction('EXPORT_DATA'); setShowQuickActionsModal(false); }}

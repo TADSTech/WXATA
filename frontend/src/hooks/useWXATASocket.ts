@@ -33,6 +33,7 @@ export function useWXATASocket(url: string): WXATASocketState {
   const intentionalClose = useRef(false);
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
+  const connectedRef = useRef(false);
 
   const connect = useCallback(() => {
     // Don't open a new connection if we're intentionally closed
@@ -42,6 +43,7 @@ export function useWXATASocket(url: string): WXATASocketState {
     const ws = new WebSocket(resolvedUrl);
     socketRef.current = ws;
     setSocket(ws);
+    connectedRef.current = false;
     setStatus('connecting');
 
     ws.onopen = () => {
@@ -50,6 +52,7 @@ export function useWXATASocket(url: string): WXATASocketState {
         ws.send(JSON.stringify({ type: 'auth', password }));
       } else {
         attemptRef.current = 0;
+        connectedRef.current = true;
         setAttempt(0);
         setStatus('connected');
       }
@@ -60,7 +63,8 @@ export function useWXATASocket(url: string): WXATASocketState {
         const parsed = JSON.parse(event.data as string);
         setLastMessage(parsed);
         // First message from server after auth = confirmed connected
-        if (status !== 'connected') {
+        if (!connectedRef.current) {
+          connectedRef.current = true;
           attemptRef.current = 0;
           setAttempt(0);
           setStatus('connected');
@@ -72,6 +76,7 @@ export function useWXATASocket(url: string): WXATASocketState {
     };
 
     ws.onclose = () => {
+      connectedRef.current = false;
       setSocket(null);
       socketRef.current = null;
 
@@ -89,6 +94,7 @@ export function useWXATASocket(url: string): WXATASocketState {
       setAttempt(currentAttempt + 1);
 
       reconnectTimer.current = setTimeout(() => {
+        // eslint-disable-next-line react-hooks/immutability -- connect re-invokes itself for backoff
         connect();
       }, delay);
     };

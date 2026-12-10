@@ -384,32 +384,6 @@ const TvTools = () => {
     setAutoReplyStatus('Saving...');
   };
 
-  if (false) {
-    return (
-      <div className="min-h-screen bg-bg-base flex flex-col items-center justify-center font-mono relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--theme-accent-subtle)_0%,transparent_70%)] opacity-50" />
-        <div className="z-10 flex flex-col items-center gap-6">
-          <div className="relative">
-            <div className="absolute inset-0 blur-xl bg-accent-primary opacity-20 animate-pulse" />
-            <Activity className="text-accent-primary w-12 h-12 relative animate-spin-slow" />
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <h2 className="text-accent-light text-xl font-black tracking-[0.4em] uppercase">SYSTEM_AUTH</h2>
-            <div className="flex gap-1">
-              {[0, 1, 2].map(i => (
-                <motion.div
-                  key={i}
-                  animate={{ opacity: [0.3, 1, 0.3] }}
-                  transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.2 }}
-                  className="w-1.5 h-1.5 rounded-full bg-accent-primary"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="text-text-main p-4 md:p-6 flex flex-col gap-6 min-h-screen" style={{ fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>

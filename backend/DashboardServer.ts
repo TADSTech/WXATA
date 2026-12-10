@@ -9,6 +9,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { getHealth, type HealthInfo } from "./health.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,7 @@ export interface SystemStatus {
   uptime: string;
   memory: string;
   pm2: boolean;
+  health: HealthInfo;
 }
 
 const IS_PM2 = !!(
@@ -659,6 +661,8 @@ class DashboardServer {
       ws.on("pong", () => { (ws as any).isAlive = true; });
 
       ws.on("message", (message) => {
+        // Without this check an unauthenticated client's first message ran as a command before the auth handler closed it.
+        if (DASHBOARD_PASSWORD && !(ws as any).authenticated) return;
         try {
           const payload = JSON.parse(message.toString());
           this.handleCommand(payload);
@@ -748,6 +752,7 @@ class DashboardServer {
       uptime: this.getUptime(),
       memory: this.getMemoryUsage(),
       pm2: IS_PM2,
+      health: getHealth(),
     };
     this.broadcast({ event: "status", data: status });
   }

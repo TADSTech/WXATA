@@ -141,14 +141,14 @@ describe('Property 6: Unknown theme falls back to default', () => {
     localStorage.clear();
   });
 
-  it('initialises with midnight and clears invalid theme from localStorage', () => {
+  it('initialises with soft and clears invalid theme from localStorage', () => {
     /**
      * **Validates: Requirements 9.4**
      *
      * For any string not in KNOWN_THEMES:
      * 1. Mock localStorage.getItem to return the invalid theme string
      * 2. Render ThemeProvider
-     * 3. Verify the active theme is 'midnight'
+     * 3. Verify the active theme is 'soft'
      * 4. Verify localStorage.removeItem was called (invalid value cleared)
      */
     const knownThemeSet = new Set<string>(KNOWN_THEMES);
@@ -177,8 +177,8 @@ describe('Property 6: Unknown theme falls back to default', () => {
           unmount();
           localStorage.clear();
 
-          // Step 3: Theme must be 'midnight'
-          if (activeTheme !== 'midnight') return false;
+          // Step 3: Theme must be 'soft'
+          if (activeTheme !== 'soft') return false;
 
           // Step 4: removeItem must have been called to clear the invalid value
           const removedWxataTheme = removeItemSpy.mock.calls.some(
@@ -206,7 +206,7 @@ describe('ThemeProvider unit tests', () => {
     vi.restoreAllMocks();
   });
 
-  it('defaults to midnight when localStorage is empty', () => {
+  it('defaults to soft when localStorage is empty', () => {
     // Requirements: 9.1
     let initialTheme = '';
     const { unmount } = render(
@@ -215,7 +215,7 @@ describe('ThemeProvider unit tests', () => {
       </ThemeProvider>
     );
     unmount();
-    expect(initialTheme).toBe('midnight');
+    expect(initialTheme).toBe('soft');
   });
 
   it('writes to localStorage when setTheme is called', () => {
@@ -237,7 +237,7 @@ describe('ThemeProvider unit tests', () => {
     unmount();
   });
 
-  it('falls back to midnight gracefully when localStorage throws on access', () => {
+  it('falls back to soft gracefully when localStorage throws on access', () => {
     // Requirements: 9.3
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('localStorage unavailable');
@@ -259,6 +259,6 @@ describe('ThemeProvider unit tests', () => {
       unmount();
     }).not.toThrow();
 
-    expect(activeTheme).toBe('midnight');
+    expect(activeTheme).toBe('soft');
   });
 });

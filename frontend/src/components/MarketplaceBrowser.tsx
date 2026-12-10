@@ -9,7 +9,7 @@ const API_BASE = (() => {
       if (u.protocol === 'wss:') u.protocol = 'https:';
       else if (u.protocol === 'ws:') u.protocol = 'http:';
       return u.origin;
-    } catch {}
+    } catch { /* invalid URL, try next source */ }
   }
   const envUrl = import.meta.env.VITE_BACKEND_URL;
   if (envUrl) {
@@ -18,7 +18,7 @@ const API_BASE = (() => {
       if (u.protocol === 'wss:') u.protocol = 'https:';
       else if (u.protocol === 'ws:') u.protocol = 'http:';
       return u.origin;
-    } catch {}
+    } catch { /* invalid URL, try next source */ }
   }
   return window.location.origin;
 })();
@@ -75,10 +75,6 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
   const [typeFilter, setTypeFilter] = useState('');
   const [installing, setInstalling] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchPlugins();
-  }, []);
-
   const fetchPlugins = async () => {
     setLoading(true);
     setError('');
@@ -93,6 +89,10 @@ export default function MarketplaceBrowser({ onInstall, installedTriggers, onClo
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchPlugins();
+  }, []);
 
   const handleInstall = async (plugin: MarketplacePlugin) => {
     setInstalling(plugin.id);

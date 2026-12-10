@@ -17,11 +17,36 @@ import { dashboard } from './DashboardServer';
  * Implements stability patterns for Baileys/WhatsApp Protocol
  */
 
-const logger = pino({ level: 'warn' });
+// Baileys logs every undecryptable message as a ~1KB error; on a broken session that floods the logs and CPU.
+// Count them all, print the first and every 50th.
+const logger = pino({
+  level: 'warn',
+  hooks: {
+    logMethod(args, method) {
+      if (args[1] === 'failed to decrypt message' && stats.decryptFailures++ % 50 !== 0) return;
+      method.apply(this, args);
+    },
+  },
+});
 
 import fsSync from 'fs';
+import { stats } from './health.js';
 
 const RECONNECT_INTERVALS = [5000, 15000, 30000, 60000]; // Exponential backoff
+
+export function authDirFor(accountId: string) {
+  return fsSync.existsSync('/data')
+    ? `/data/auth_info_${accountId}`
+    : path.resolve(__dirname, `auth_info_${accountId}`);
+}
+
+/** Delete only the Signal session-* files; creds, pre-keys and identities stay, so no re-pair is needed. */
+export async function clearSignalSessions(accountId: string): Promise<number> {
+  const dir = authDirFor(accountId);
+  const files = (await fs.readdir(dir).catch(() => [] as string[])).filter(f => f.startsWith('session-'));
+  await Promise.all(files.map(f => fs.rm(path.join(dir, f), { force: true })));
+  return files.length;
+}
 
 interface ConnectionOptions {
   accountId: "primary" | "secondary";
@@ -48,9 +73,12 @@ export class WXATAConnection {
   }
 
   private getAuthDir() {
-    return fsSync.existsSync('/data')
-      ? `/data/auth_info_${this.options.accountId}`
-      : path.resolve(__dirname, `auth_info_${this.options.accountId}`);
+    return authDirFor(this.options.accountId);
+  }
+
+  /** True while a backoff reconnect is already scheduled. */
+  public isReconnecting() {
+    return this.reconnectTimer !== null;
   }
 
   /**
@@ -202,6 +230,7 @@ export class WXATAConnection {
   private handleReconnect() {
     const delay = RECONNECT_INTERVALS[Math.min(this.reconnectAttempts, RECONNECT_INTERVALS.length - 1)] ?? 60000;
     this.reconnectAttempts++;
+    stats.reconnects++;
 
     logger.info(`Reconnecting in ${delay / 1000}s (Attempt ${this.reconnectAttempts})...`);
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
