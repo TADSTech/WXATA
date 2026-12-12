@@ -3145,7 +3145,7 @@ async function startBot() {
         }
         // Check if the websocket is actually still connected before doing anything drastic
         const wsRef = (sock as any).ws;
-        const isWsOpen = wsRef && typeof wsRef.readyState === 'number' && wsRef.readyState === 1; // 1 = OPEN
+        const isWsOpen = !!wsRef && (wsRef.isOpen === true || wsRef.socket?.readyState === 1 || wsRef.readyState === 1); // Baileys wraps the socket: .isOpen / .socket.readyState (1 = OPEN)
 
         if (isWsOpen) {
           // Socket looks alive — Baileys keepalive is probably working, just no messages.
