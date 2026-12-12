@@ -118,11 +118,14 @@ export class WXATAConnection {
       syncFullHistory: false,
       markOnlineOnConnect: true,
 
-      // Ignore status broadcasts entirely — they flood the buffer with
-      // undecryptable group-cipher messages causing "Buffer timeout reached"
-      // stalls that freeze normal message processing.
+      // Do NOT ignore status@broadcast here. For ignored JIDs Baileys NACKs each
+      // incoming node (error=UnhandledError), and WhatsApp answers a NACK on status
+      // media by killing the stream ("Stream Errored (ack)", ~every 50 min, then a
+      // reconnect + session errors). Let Baileys ack statuses normally; the message
+      // handler in index.ts already skips status@broadcast.
+      // Other broadcast lists are still ignored.
       shouldIgnoreJid: (jid) => {
-        return jid === 'status@broadcast' || jid?.endsWith('@broadcast');
+        return jid !== 'status@broadcast' && !!jid?.endsWith('@broadcast');
       },
 
       // Fix for Bun's websocket implementation
